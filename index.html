@@ -58,6 +58,64 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
+  <!-- LOGIN OVERLAY (Admin & Kharidi Prabhari) -->
+  <div id="loginOverlay" class="no-print fixed inset-0 z-50 bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-emerald-200 overflow-hidden my-auto">
+      <div class="bg-gradient-to-r from-emerald-900 to-teal-800 px-6 py-5 text-white text-center">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-400 text-emerald-950 flex items-center justify-center shadow-md mb-2.5">
+          <i data-lucide="shield-check" class="w-8 h-8"></i>
+        </div>
+        <h2 class="text-lg font-extrabold tracking-tight">दैनिक टोकन धान खरीदी पोर्टल</h2>
+        <p class="text-xs text-emerald-100 mt-0.5">समिति :- भठगॉंव (400043) | जिला मुंगेली (छ.ग.)</p>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <!-- Role Selector Pills -->
+        <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
+          <button id="rolePickPrabhari" type="button" class="role-pick-btn py-2 px-3 rounded-lg text-xs font-bold bg-emerald-800 text-white shadow-sm transition flex items-center justify-center gap-1.5">
+            <i data-lucide="user-check" class="w-4 h-4"></i>
+            <span>खरीदी प्रभारी लॉगिन</span>
+          </button>
+          <button id="rolePickAdmin" type="button" class="role-pick-btn py-2 px-3 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition flex items-center justify-center gap-1.5">
+            <i data-lucide="lock" class="w-4 h-4"></i>
+            <span>एडमिन (Admin)</span>
+          </button>
+        </div>
+
+        <form id="loginForm" class="space-y-3.5">
+          <div>
+            <label for="loginUserId" class="block text-xs font-bold text-slate-700 mb-1">यूज़र आई.डी (User ID)</label>
+            <input id="loginUserId" type="text" autocomplete="username" required placeholder="उदा. prabhari या admin" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+          <div>
+            <label for="loginPassword" class="block text-xs font-bold text-slate-700 mb-1">पासवर्ड (Password)</label>
+            <div class="relative">
+              <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="पासवर्ड दर्ज करें" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 pr-10 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              <button id="togglePassVisBtn" type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700" aria-label="Show password">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="loginErrorBox" class="hidden bg-rose-50 border border-rose-300 text-rose-800 rounded-xl px-3 py-2 text-xs font-semibold"></div>
+
+          <button id="loginSubmitBtn" type="submit" class="w-full bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm py-2.5 rounded-xl shadow transition flex items-center justify-center gap-2">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>पोर्टल में लॉगिन करें</span>
+          </button>
+        </form>
+
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-950 space-y-1">
+          <div class="font-bold text-amber-900">डिफ़ॉल्ट लॉगिन विवरण (एडमिन बाद में बदल सकते हैं):</div>
+          <div><strong>खरीदी प्रभारी:</strong> ID: <code class="bg-white px-1 rounded">prabhari</code> | पासवर्ड: <code class="bg-white px-1 rounded">prabhari@400043</code></div>
+          <div><strong>एडमिन (Admin):</strong> ID: <code class="bg-white px-1 rounded">admin</code> | पासवर्ड: <code class="bg-white px-1 rounded">admin@400043</code></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="appShell" class="hidden min-h-screen flex-col">
+
   <!-- Top Header -->
   <header class="no-print bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-800 text-white shadow-md">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -86,6 +144,14 @@
         <button id="quickUploadBtn" type="button" class="inline-flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-emerald-950 font-semibold text-xs sm:text-sm px-3 py-2 rounded-lg transition shadow-sm">
           <i data-lucide="upload" class="w-4 h-4"></i>
           <span>टोकन PDF/Image अपलोड</span>
+        </button>
+        <div class="flex items-center gap-1.5 bg-emerald-950/70 border border-emerald-600 rounded-lg px-2.5 py-1.5 text-xs">
+          <i data-lucide="shield" class="w-3.5 h-3.5 text-amber-300"></i>
+          <span id="loggedInUserBadge" class="font-bold text-white">-</span>
+        </div>
+        <button id="logoutBtn" type="button" class="inline-flex items-center gap-1 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs px-2.5 py-2 rounded-lg transition shadow-sm">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span>लॉगआउट</span>
         </button>
       </div>
     </div>
@@ -197,6 +263,10 @@
         <button id="tabBtnUpload" type="button" data-tab="upload" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
           <i data-lucide="upload-cloud" class="w-4 h-4"></i>
           <span>टोकन (PDF/Image) व Excel अपलोड</span>
+        </button>
+        <button id="tabBtnAdmin" type="button" data-tab="admin" class="tab-btn hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 transition">
+          <i data-lucide="shield-alert" class="w-4 h-4"></i>
+          <span>एडमिन नियंत्रण (लॉक / ID)</span>
         </button>
       </div>
       <div class="flex items-center gap-2">
@@ -545,7 +615,122 @@
       </div>
     </section>
 
+
+    <!-- LOCKED NOTICE BANNER (when all menus locked for Prabhari) -->
+    <section id="panelLocked" class="no-print hidden bg-rose-50 border-2 border-rose-300 rounded-2xl p-8 text-center space-y-2">
+      <i data-lucide="lock" class="w-10 h-10 text-rose-700 mx-auto"></i>
+      <h3 class="text-base font-extrabold text-rose-900">यह मेनू एडमिन द्वारा लॉक किया गया है</h3>
+      <p class="text-xs text-rose-700">कृपया अनुमति के लिए समिति एडमिन (Admin) से संपर्क करें।</p>
+    </section>
+
+    <!-- TAB 4: ADMIN CONTROL PANEL (Visible Only to Admin) -->
+    <section id="panelAdmin" class="no-print hidden space-y-4">
+      <div class="bg-gradient-to-r from-amber-50 to-emerald-50 border border-amber-300 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-900 text-amber-300 flex items-center justify-center">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">एडमिन नियंत्रण कक्ष — खरीदी प्रभारी ID व मेनू लॉक</h2>
+            <p class="text-xs text-slate-600">यहाँ से आप खरीदी प्रभारी का लॉगिन, पासवर्ड और किसी भी मेनू/बटन का लॉक तुरंत नियंत्रित कर सकते हैं।</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="adminLockAllBtn" type="button" class="inline-flex items-center gap-1.5 bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+            <span>सभी मेनू लॉक करें</span>
+          </button>
+          <button id="adminUnlockAllBtn" type="button" class="inline-flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
+            <i data-lucide="unlock" class="w-3.5 h-3.5"></i>
+            <span>सभी अनलॉक करें</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Prabhari Menu & Feature Locks -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+              <i data-lucide="sliders" class="w-4 h-4 text-emerald-700"></i>
+              <span>खरीदी प्रभारी के लिए मेनू व फीचर लॉक</span>
+            </h3>
+            <span class="text-[11px] font-semibold text-slate-500">ऑन = लॉक (बंद)</span>
+          </div>
+          <div id="adminLockList" class="divide-y divide-slate-100"></div>
+        </div>
+
+        <!-- Account & Password Management -->
+        <div class="space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3.5">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                <i data-lucide="user-cog" class="w-4 h-4 text-emerald-700"></i>
+                <span>खरीदी प्रभारी ID नियंत्रण</span>
+              </h3>
+              <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold">
+                <input id="prabhariActiveToggle" type="checkbox" class="w-4 h-4 accent-emerald-700" />
+                <span id="prabhariActiveLabel" class="text-emerald-700">ID चालू है</span>
+              </label>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+              <div>
+                <label for="cfgPrabhariName" class="block font-semibold text-slate-600 mb-1">प्रभारी का नाम</label>
+                <input id="cfgPrabhariName" type="text" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label for="cfgPrabhariId" class="block font-semibold text-slate-600 mb-1">प्रभारी User ID</label>
+                <input id="cfgPrabhariId" type="text" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label for="cfgPrabhariPass" class="block font-semibold text-slate-600 mb-1">प्रभारी Password</label>
+                <input id="cfgPrabhariPass" type="text" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+            </div>
+            <button id="savePrabhariCredsBtn" type="button" class="inline-flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs px-4 py-2 rounded-lg transition">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i>
+              <span>प्रभारी ID व पासवर्ड अपडेट करें</span>
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5 border-b border-slate-200 pb-2">
+              <i data-lucide="key-round" class="w-4 h-4 text-amber-700"></i>
+              <span>एडमिन (Admin) पासवर्ड बदलें</span>
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div>
+                <label for="cfgAdminId" class="block font-semibold text-slate-600 mb-1">Admin User ID</label>
+                <input id="cfgAdminId" type="text" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+              <div>
+                <label for="cfgAdminPass" class="block font-semibold text-slate-600 mb-1">नया Admin Password</label>
+                <input id="cfgAdminPass" type="text" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+            </div>
+            <button id="saveAdminCredsBtn" type="button" class="inline-flex items-center gap-1.5 bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs px-4 py-2 rounded-lg transition">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+              <span>एडमिन पासवर्ड सहेजें</span>
+            </button>
+          </div>
+
+          <!-- Activity Log -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="history" class="w-4 h-4 text-slate-600"></i>
+                <span>हाल की गतिविधियाँ (Activity Log)</span>
+              </h3>
+              <button id="clearLogBtn" type="button" class="text-[11px] text-rose-700 hover:underline font-semibold">लॉग साफ करें</button>
+            </div>
+            <div id="adminActivityLog" class="max-h-40 overflow-y-auto text-[11px] space-y-1.5 text-slate-600"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
+  </div><!-- /#appShell -->
 
   <!-- Toast Container -->
   <div id="toastContainer" class="no-print fixed bottom-4 right-4 z-50 space-y-2 max-w-sm"></div>
@@ -1073,9 +1258,22 @@
     }
 
     function switchTab(tabName) {
-      ['list', 'form', 'upload'].forEach(t => {
+      if (tabName === 'admin' && currentSession.role !== 'admin') {
+        showToast('केवल एडमिन इस मेनू को खोल सकते हैं', 'error');
+        return;
+      }
+      if (currentSession.role === 'prabhari') {
+        const lockKeyMap = { list: 'tabList', form: 'tabForm', upload: 'tabUpload' };
+        if (lockKeyMap[tabName] && authState.locks[lockKeyMap[tabName]]) {
+          showToast('यह मेनू एडमिन द्वारा लॉक किया गया है', 'error');
+          return;
+        }
+      }
+      document.getElementById('panelLocked').classList.add('hidden');
+      ['list', 'form', 'upload', 'admin'].forEach(t => {
         const panel = document.getElementById('panel' + t.charAt(0).toUpperCase() + t.slice(1));
         const btn = document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1));
+        if (!panel || !btn) return;
         if (t === tabName) {
           panel.classList.remove('hidden');
           btn.classList.add('active');
@@ -1083,10 +1281,11 @@
         } else {
           panel.classList.add('hidden');
           btn.classList.remove('active');
-          btn.classList.add('text-slate-700', 'hover:bg-slate-100');
+          if (t !== 'admin') btn.classList.add('text-slate-700', 'hover:bg-slate-100');
         }
       });
       if (tabName === 'form') renderProcurementForm();
+      if (tabName === 'admin') renderAdminPanel();
     }
 
     // Parse Token Text (used by both PDF.js and Tesseract OCR)
@@ -1473,14 +1672,345 @@
       });
     }
 
+
+    // ================= AUTH & ADMIN LOCK CONTROL =================
+    const AUTH_STORAGE_KEY = 'bhatgaon_dhan_auth_v1';
+    const LOCK_DEFINITIONS = [
+      { key: 'tabList', label: 'मेनू 1: आज की टोकन किसान सूची', desc: 'दैनिक टोकन सूची देखना व फ़िल्टर करना' },
+      { key: 'tabForm', label: 'मेनू 2: धान खरीदी फॉर्मेट व पावती', desc: 'किसान खरीदी फॉर्म खोलना' },
+      { key: 'tabUpload', label: 'मेनू 3: टोकन (PDF/Image) व Excel अपलोड', desc: 'नई टोकन या मास्टर Excel अपलोड करना' },
+      { key: 'editRates', label: 'दर (₹2461) व सीमा (51.89) बदलाव', desc: 'ऊपर से धान दर व प्रति हेक्टेयर सीमा बदलना' },
+      { key: 'saveEntry', label: 'खरीदी एंट्री सहेजना (Save)', desc: 'बोरी एंट्री सेव या अपडेट करना' },
+      { key: 'printSlip', label: 'पावती प्रिंट / PDF करना', desc: 'तौल पावती का प्रिंट निकालना' },
+      { key: 'exportExcel', label: 'दैनिक रजिस्टर Excel डाउनलोड', desc: 'दैनिक खरीदी Excel निर्यात करना' },
+      { key: 'resetData', label: 'डिफ़ॉल्ट डेटा रीसेट करना', desc: 'ब्राउज़र से सहेजा गया डेटा रीसेट करना' }
+    ];
+
+    let authState = {
+      admin: { id: 'admin', pass: 'admin@400043', name: 'समिति एडमिन' },
+      prabhari: { id: 'prabhari', pass: 'prabhari@400043', name: 'खरीदी प्रभारी (भठगॉंव)', active: true },
+      locks: {
+        tabList: false,
+        tabForm: false,
+        tabUpload: false,
+        editRates: true,
+        saveEntry: false,
+        printSlip: false,
+        exportExcel: false,
+        resetData: true
+      },
+      logs: []
+    };
+
+    let currentSession = { loggedIn: false, role: '', userId: '', name: '' };
+    let selectedLoginRole = 'prabhari';
+
+    function loadAuthState() {
+      try {
+        const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (p.admin) authState.admin = { ...authState.admin, ...p.admin };
+        if (p.prabhari) authState.prabhari = { ...authState.prabhari, ...p.prabhari };
+        if (p.locks) authState.locks = { ...authState.locks, ...p.locks };
+        if (Array.isArray(p.logs)) authState.logs = p.logs.slice(0, 40);
+      } catch (e) {}
+    }
+
+    function saveAuthState() {
+      try {
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authState));
+      } catch (e) {}
+    }
+
+    function addActivityLog(actionText) {
+      const now = new Date();
+      const ts = now.toLocaleString('hi-IN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      const who = currentSession.role === 'admin' ? 'एडमिन' : (authState.prabhari.name || 'प्रभारी');
+      authState.logs.unshift({ ts, who, text: actionText });
+      if (authState.logs.length > 35) authState.logs.pop();
+      saveAuthState();
+    }
+
+    function setBtnLockedState(el, isLocked) {
+      if (!el) return;
+      el.disabled = isLocked;
+      if (isLocked) {
+        el.classList.add('opacity-40', 'cursor-not-allowed');
+      } else {
+        el.classList.remove('opacity-40', 'cursor-not-allowed');
+      }
+    }
+
+    function applyPermissions() {
+      const isAdmin = currentSession.role === 'admin';
+      const tabAdmin = document.getElementById('tabBtnAdmin');
+      if (isAdmin) {
+        tabAdmin.classList.remove('hidden');
+      } else {
+        tabAdmin.classList.add('hidden');
+      }
+
+      document.getElementById('loggedInUserBadge').textContent = isAdmin
+        ? `एडमिन (${currentSession.userId})`
+        : `प्रभारी: ${authState.prabhari.name}`;
+
+      const L = isAdmin ? {} : authState.locks;
+
+      // Tab locks visual state
+      [
+        { id: 'tabBtnList', locked: Boolean(L.tabList) },
+        { id: 'tabBtnForm', locked: Boolean(L.tabForm) },
+        { id: 'tabBtnUpload', locked: Boolean(L.tabUpload) }
+      ].forEach(item => {
+        const el = document.getElementById(item.id);
+        if (!el) return;
+        if (item.locked) {
+          el.classList.add('opacity-50', 'line-through');
+        } else {
+          el.classList.remove('opacity-50', 'line-through');
+        }
+      });
+
+      // Action & Input locks
+      ['rateLimitHa', 'rateMotaSarna', 'ratePatla'].forEach(id => {
+        const inp = document.getElementById(id);
+        if (inp) {
+          inp.disabled = Boolean(L.editRates);
+          inp.classList.toggle('opacity-50', Boolean(L.editRates));
+        }
+      });
+
+      setBtnLockedState(document.getElementById('quickUploadBtn'), Boolean(L.tabUpload));
+      setBtnLockedState(document.getElementById('saveEntryBtn'), Boolean(L.saveEntry));
+      setBtnLockedState(document.getElementById('autoFillBoriBtn'), Boolean(L.saveEntry));
+      setBtnLockedState(document.getElementById('printSlipBtn'), Boolean(L.printSlip));
+      setBtnLockedState(document.getElementById('exportExcelBtn'), Boolean(L.exportExcel));
+      setBtnLockedState(document.getElementById('resetAllBtn'), Boolean(L.resetData));
+
+      // Open first unlocked tab for Prabhari
+      if (!isAdmin) {
+        if (!L.tabList) switchTab('list');
+        else if (!L.tabForm) switchTab('form');
+        else if (!L.tabUpload) switchTab('upload');
+        else {
+          ['list', 'form', 'upload', 'admin'].forEach(t => {
+            const p = document.getElementById('panel' + t.charAt(0).toUpperCase() + t.slice(1));
+            if (p) p.classList.add('hidden');
+          });
+          document.getElementById('panelLocked').classList.remove('hidden');
+        }
+      }
+    }
+
+    function renderAdminPanel() {
+      const container = document.getElementById('adminLockList');
+      container.innerHTML = LOCK_DEFINITIONS.map(def => {
+        const locked = Boolean(authState.locks[def.key]);
+        return `
+          <div class="py-2.5 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold text-slate-800">${def.label}</div>
+              <div class="text-[11px] text-slate-500">${def.desc}</div>
+            </div>
+            <button type="button" data-lock-key="${def.key}" class="admin-lock-toggle px-3 py-1.5 rounded-lg text-[11px] font-bold transition shrink-0 ${locked ? 'bg-rose-600 text-white' : 'bg-emerald-100 text-emerald-900 border border-emerald-300'}">
+              ${locked ? '🔒 लॉक है' : '🔓 खुला है'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.admin-lock-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.getAttribute('data-lock-key');
+          authState.locks[k] = !authState.locks[k];
+          saveAuthState();
+          const def = LOCK_DEFINITIONS.find(d => d.key === k);
+          addActivityLog(`${def ? def.label : k} को ${authState.locks[k] ? 'लॉक' : 'अनलॉक'} किया`);
+          renderAdminPanel();
+          showToast(`${def ? def.label : k} ${authState.locks[k] ? 'लॉक किया गया' : 'अनलॉक किया गया'}`);
+        });
+      });
+
+      const activeChk = document.getElementById('prabhariActiveToggle');
+      activeChk.checked = Boolean(authState.prabhari.active);
+      document.getElementById('prabhariActiveLabel').textContent = authState.prabhari.active ? 'ID चालू है' : 'ID बंद (लॉक) है';
+      document.getElementById('prabhariActiveLabel').className = authState.prabhari.active ? 'text-emerald-700' : 'text-rose-700';
+
+      document.getElementById('cfgPrabhariName').value = authState.prabhari.name;
+      document.getElementById('cfgPrabhariId').value = authState.prabhari.id;
+      document.getElementById('cfgPrabhariPass').value = authState.prabhari.pass;
+      document.getElementById('cfgAdminId').value = authState.admin.id;
+      document.getElementById('cfgAdminPass').value = authState.admin.pass;
+
+      const logBox = document.getElementById('adminActivityLog');
+      if (!authState.logs.length) {
+        logBox.innerHTML = '<div class="text-slate-400 italic">कोई गतिविधि दर्ज नहीं है।</div>';
+      } else {
+        logBox.innerHTML = authState.logs.map(l =>
+          `<div class="bg-slate-50 rounded-lg px-2.5 py-1.5 border border-slate-100 flex justify-between gap-2">
+            <span><strong>${l.who}:</strong> ${l.text}</span>
+            <span class="text-slate-400 whitespace-nowrap">${l.ts}</span>
+          </div>`
+        ).join('');
+      }
+    }
+
+    function bindAuthEvents() {
+      const btnP = document.getElementById('rolePickPrabhari');
+      const btnA = document.getElementById('rolePickAdmin');
+      const uidInp = document.getElementById('loginUserId');
+      const passInp = document.getElementById('loginPassword');
+      const errBox = document.getElementById('loginErrorBox');
+
+      function selectRole(r) {
+        selectedLoginRole = r;
+        errBox.classList.add('hidden');
+        if (r === 'prabhari') {
+          btnP.className = 'role-pick-btn py-2 px-3 rounded-lg text-xs font-bold bg-emerald-800 text-white shadow-sm transition flex items-center justify-center gap-1.5';
+          btnA.className = 'role-pick-btn py-2 px-3 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition flex items-center justify-center gap-1.5';
+          uidInp.placeholder = 'प्रभारी User ID (उदा. prabhari)';
+        } else {
+          btnA.className = 'role-pick-btn py-2 px-3 rounded-lg text-xs font-bold bg-amber-600 text-white shadow-sm transition flex items-center justify-center gap-1.5';
+          btnP.className = 'role-pick-btn py-2 px-3 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition flex items-center justify-center gap-1.5';
+          uidInp.placeholder = 'एडमिन User ID (उदा. admin)';
+        }
+      }
+
+      btnP.addEventListener('click', () => selectRole('prabhari'));
+      btnA.addEventListener('click', () => selectRole('admin'));
+
+      document.getElementById('togglePassVisBtn').addEventListener('click', () => {
+        passInp.type = passInp.type === 'password' ? 'text' : 'password';
+      });
+
+      document.getElementById('loginForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const u = (uidInp.value || '').trim();
+        const p = (passInp.value || '').trim();
+        errBox.classList.add('hidden');
+
+        if (selectedLoginRole === 'admin') {
+          if (u === authState.admin.id && p === authState.admin.pass) {
+            currentSession = { loggedIn: true, role: 'admin', userId: u, name: authState.admin.name };
+            addActivityLog('एडमिन पोर्टल में लॉगिन किया');
+            document.getElementById('loginOverlay').classList.add('hidden');
+            document.getElementById('appShell').classList.remove('hidden');
+            document.getElementById('appShell').classList.add('flex');
+            applyPermissions();
+            switchTab('list');
+            showToast('एडमिन के रूप में सफल लॉगिन');
+            return;
+          }
+          errBox.textContent = 'गलत एडमिन ID या पासवर्ड। कृपया पुनः जांचें।';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        // Prabhari Login
+        if (u === authState.prabhari.id && p === authState.prabhari.pass) {
+          if (!authState.prabhari.active) {
+            errBox.textContent = 'आपकी खरीदी प्रभारी आई.डी एडमिन द्वारा बंद (लॉक) की गई है। कृपया एडमिन से संपर्क करें।';
+            errBox.classList.remove('hidden');
+            return;
+          }
+          currentSession = { loggedIn: true, role: 'prabhari', userId: u, name: authState.prabhari.name };
+          addActivityLog('खरीदी प्रभारी ने पोर्टल में लॉगिन किया');
+          document.getElementById('loginOverlay').classList.add('hidden');
+          document.getElementById('appShell').classList.remove('hidden');
+          document.getElementById('appShell').classList.add('flex');
+          applyPermissions();
+          showToast(`स्वागत है, ${authState.prabhari.name}`);
+          return;
+        }
+        errBox.textContent = 'गलत खरीदी प्रभारी ID या पासवर्ड। कृपया पुनः जांचें।';
+        errBox.classList.remove('hidden');
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        addActivityLog('पोर्टल से लॉगआउट किया');
+        currentSession = { loggedIn: false, role: '', userId: '', name: '' };
+        passInp.value = '';
+        document.getElementById('appShell').classList.add('hidden');
+        document.getElementById('appShell').classList.remove('flex');
+        document.getElementById('loginOverlay').classList.remove('hidden');
+        showToast('सफलतापूर्वक लॉगआउट हो गए', 'info');
+      });
+
+      document.getElementById('prabhariActiveToggle').addEventListener('change', e => {
+        authState.prabhari.active = e.target.checked;
+        saveAuthState();
+        addActivityLog(`प्रभारी ID को ${authState.prabhari.active ? 'चालू' : 'बंद (लॉक)'} किया`);
+        renderAdminPanel();
+        showToast(authState.prabhari.active ? 'खरीदी प्रभारी ID चालू कर दी गई' : 'खरीदी प्रभारी ID लॉक (बंद) कर दी गई');
+      });
+
+      document.getElementById('savePrabhariCredsBtn').addEventListener('click', () => {
+        const nm = (document.getElementById('cfgPrabhariName').value || '').trim();
+        const id = (document.getElementById('cfgPrabhariId').value || '').trim();
+        const pw = (document.getElementById('cfgPrabhariPass').value || '').trim();
+        if (!id || !pw) {
+          showToast('प्रभारी User ID और Password खाली नहीं हो सकते', 'error');
+          return;
+        }
+        authState.prabhari.name = nm || 'खरीदी प्रभारी';
+        authState.prabhari.id = id;
+        authState.prabhari.pass = pw;
+        saveAuthState();
+        addActivityLog(`प्रभारी ID/पासवर्ड अपडेट किया (ID: ${id})`);
+        renderAdminPanel();
+        showToast('खरीदी प्रभारी ID व पासवर्ड अपडेट हो गया');
+      });
+
+      document.getElementById('saveAdminCredsBtn').addEventListener('click', () => {
+        const id = (document.getElementById('cfgAdminId').value || '').trim();
+        const pw = (document.getElementById('cfgAdminPass').value || '').trim();
+        if (!id || !pw) {
+          showToast('एडमिन User ID और Password खाली नहीं हो सकते', 'error');
+          return;
+        }
+        authState.admin.id = id;
+        authState.admin.pass = pw;
+        saveAuthState();
+        addActivityLog('एडमिन पासवर्ड अपडेट किया');
+        renderAdminPanel();
+        showToast('एडमिन ID व पासवर्ड सहेजा गया');
+      });
+
+      document.getElementById('adminLockAllBtn').addEventListener('click', () => {
+        LOCK_DEFINITIONS.forEach(d => { authState.locks[d.key] = true; });
+        saveAuthState();
+        addActivityLog('प्रभारी के सभी मेनू लॉक किए');
+        renderAdminPanel();
+        showToast('खरीदी प्रभारी के सभी मेनू लॉक किए गए');
+      });
+
+      document.getElementById('adminUnlockAllBtn').addEventListener('click', () => {
+        LOCK_DEFINITIONS.forEach(d => { authState.locks[d.key] = false; });
+        saveAuthState();
+        addActivityLog('प्रभारी के सभी मेनू अनलॉक किए');
+        renderAdminPanel();
+        showToast('खरीदी प्रभारी के सभी मेनू अनलॉक किए गए');
+      });
+
+      document.getElementById('clearLogBtn').addEventListener('click', () => {
+        authState.logs = [];
+        saveAuthState();
+        renderAdminPanel();
+        showToast('गतिविधि लॉग साफ किया गया', 'info');
+      });
+    }
+
     // Init
     window.addEventListener('DOMContentLoaded', () => {
+      loadAuthState();
       loadSavedState();
       document.getElementById('rateLimitHa').value = state.limitPerHa;
       document.getElementById('rateMotaSarna').value = state.rateMotaSarna;
       document.getElementById('ratePatla').value = state.ratePatla;
       populateDateSelector();
       bindEvents();
+      bindAuthEvents();
       renderTable();
       if (window.lucide) window.lucide.createIcons();
     });
