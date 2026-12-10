@@ -1,0 +1,26 @@
+{
+  "name": "दैनिक टोकन धान खरीदी पोर्टल — भठगॉंव (400043)",
+  "short_name": "धान खरीदी भठगॉंव",
+  "description": "समिति भठगॉंव (400043), जिला मुंगेली (छ.ग.) के लिए दैनिक टोकन आधारित धान खरीदी, मिलान पंजीयन व डिमांड ऋण समायोजन ऐप।",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f1f5f9",
+  "theme_color": "#065f46",
+  "lang": "hi-IN",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
