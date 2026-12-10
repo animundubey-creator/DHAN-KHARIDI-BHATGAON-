@@ -1,0 +1,54 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare Package
+        run: |
+          if [ ! -d "www" ] && [ -f "bhatgaon_dhan_kharidi_pwa_apk_package.zip" ]; then
+            unzip -o bhatgaon_dhan_kharidi_pwa_apk_package.zip
+          fi
+          mkdir -p www
+          if [ ! -f "www/index.html" ] && [ -f "index.html" ]; then
+            cp index.html www/index.html
+            [ -f "manifest.json" ] && cp manifest.json www/manifest.json
+            [ -f "sw.js" ] && cp sw.js www/sw.js
+            [ -d "icons" ] && cp -r icons www/icons
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Build Signed Release APK
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+          keytool -genkey -v -keystore release.keystore -alias bhatgaon -keyalg RSA -keysize 2048 -validity 10000 -storepass bhatgaon400043 -keypass bhatgaon400043 -dname "CN=Samiti Bhatgaon, OU=Procurement, O=Mungeli, L=Mungeli, S=CG, C=IN"
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          "$BUILD_TOOLS/zipalign" -p -f 4 app/build/outputs/apk/release/app-release-unsigned.apk app-aligned.apk
+          "$BUILD_TOOLS/apksigner" sign --ks ../release.keystore --ks-key-alias bhatgaon --ks-pass pass:bhatgaon400043 --key-pass pass:bhatgaon400043 --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --out ../dhan-kharidi-bhatgaon.apk app-aligned.apk
+          "$BUILD_TOOLS/apksigner" verify ../dhan-kharidi-bhatgaon.apk
+
+      - name: Upload Signed APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: dhan-kharidi-bhatgaon-signed-apk
+          path: dhan-kharidi-bhatgaon.apk
