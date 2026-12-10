@@ -1,0 +1,14 @@
+{
+  "appId": "in.cg.mungeli.bhatgaon.dhankharidi",
+  "appName": "धान खरीदी भठगॉंव",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}
