@@ -1,4 +1,4 @@
-name: Build Android APK
+ name: Build Android APK
 
 on:
   push:
@@ -33,17 +33,22 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Build Debug APK
+      - name: Build Signed Release APK (Android 17 Compatible)
         run: |
           npm install
           npx cap add android
           npx cap sync android
+          keytool -genkey -v -keystore release.keystore -alias bhatgaon -keyalg RSA -keysize 2048 -validity 10000 -storepass bhatgaon400043 -keypass bhatgaon400043 -dname "CN=Samiti Bhatgaon, OU=Procurement, O=Mungeli, L=Mungeli, S=CG, C=IN"
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          "$BUILD_TOOLS/zipalign" -p -f 4 app/build/outputs/apk/release/app-release-unsigned.apk app-aligned.apk
+          "$BUILD_TOOLS/apksigner" sign --ks ../release.keystore --ks-key-alias bhatgaon --ks-pass pass:bhatgaon400043 --key-pass pass:bhatgaon400043 --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --out ../dhan-kharidi-bhatgaon.apk app-aligned.apk
+          "$BUILD_TOOLS/apksigner" verify ../dhan-kharidi-bhatgaon.apk
 
-      - name: Upload APK
+      - name: Upload Signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: bhatgaon-dhan-kharidi-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: dhan-kharidi-bhatgaon-signed-apk
+          path: dhan-kharidi-bhatgaon.apk
