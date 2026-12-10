@@ -1,4 +1,4 @@
-name: Build Android APK
+ name: Build Android APK
 
 on:
   push:
@@ -13,8 +13,15 @@ jobs:
 
       - name: Prepare Package
         run: |
-          if [ ! -f "package.json" ] && [ -f "bhatgaon_dhan_kharidi_pwa_apk_package.zip" ]; then
+          if [ ! -d "www" ] && [ -f "bhatgaon_dhan_kharidi_pwa_apk_package.zip" ]; then
             unzip -o bhatgaon_dhan_kharidi_pwa_apk_package.zip
+          fi
+          mkdir -p www
+          if [ ! -f "www/index.html" ] && [ -f "index.html" ]; then
+            cp index.html www/index.html
+            [ -f "manifest.json" ] && cp manifest.json www/manifest.json
+            [ -f "sw.js" ] && cp sw.js www/sw.js
+            [ -d "icons" ] && cp -r icons www/icons
           fi
 
       - uses: actions/setup-node@v4
