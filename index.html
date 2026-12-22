@@ -98,6 +98,11 @@
           </button>
         </form>
 
+        <button id="loginPwaInstallBtn" type="button" class="w-full bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold text-xs sm:text-sm py-2.5 px-4 rounded-xl shadow-sm border border-amber-500/40 transition flex items-center justify-center gap-2">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>मोबाइल में ऐप इंस्टॉल करें (Install App)</span>
+        </button>
+
         <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-950 text-center">
           <strong>एडमिन लॉगिन:</strong> ID: <code class="bg-white px-1.5 py-0.5 rounded font-bold">admin</code> &nbsp;|&nbsp; पासवर्ड: <code class="bg-white px-1.5 py-0.5 rounded font-bold">admin@123</code>
         </div>
@@ -172,7 +177,7 @@
           </div>
         </div>
         <div class="text-emerald-200 flex items-center gap-2">
-          <button id="pwaInstallBtn" type="button" class="hidden inline-flex items-center gap-1 bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-xs px-2.5 py-1 rounded-lg shadow-sm transition">
+          <button id="pwaInstallBtn" type="button" class="inline-flex items-center gap-1 bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-xs px-2.5 py-1 rounded-lg shadow-sm transition">
             <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
             <span>मोबाइल ऐप इंस्टॉल करें</span>
           </button>
@@ -650,6 +655,30 @@
 
   </main>
   </div><!-- /#appShell -->
+
+  <!-- PWA Install Guide Modal -->
+  <div id="pwaHelpModal" class="no-print hidden fixed inset-0 z-[60] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-emerald-200 overflow-hidden">
+      <div class="bg-emerald-900 text-white px-5 py-3.5 flex items-center justify-between">
+        <div class="font-bold text-sm flex items-center gap-2">
+          <i data-lucide="smartphone" class="w-4 h-4 text-amber-300"></i>
+          <span>मोबाइल में ऐप इंस्टॉल करें</span>
+        </div>
+        <button id="closePwaModalBtn" type="button" class="text-emerald-200 hover:text-white font-bold text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs text-slate-700 leading-relaxed">
+        <p class="font-semibold text-emerald-900">डायरेक्ट इंस्टॉल पॉप-अप न खुलने पर ये 2 आसान स्टेप करें:</p>
+        <ol class="list-decimal pl-5 space-y-1.5">
+          <li>अपने GitHub Pages लिंक को Android के <strong>Chrome ब्राउज़र</strong> में खोलें।</li>
+          <li>Chrome के ऊपर दाईं ओर <strong>तीन डॉट (⋮)</strong> दबाएं → <strong>Install app</strong> या <strong>Add to Home screen</strong> चुनकर <strong>Install</strong> पर टैप करें।</li>
+        </ol>
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-900">
+          सुनिश्चित करें कि GitHub पर <code>index.html</code>, <code>manifest.json</code>, <code>sw.js</code> और <code>icons</code> फ़ोल्डर एक साथ अपलोड हों।
+        </div>
+        <button id="okPwaModalBtn" type="button" class="w-full bg-emerald-800 hover:bg-emerald-900 text-white font-bold py-2 rounded-xl text-xs transition">समझ गया</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Toast Container -->
   <div id="toastContainer" class="no-print fixed bottom-4 right-4 z-50 space-y-2 max-w-sm"></div>
@@ -1690,38 +1719,65 @@
       bindAuthEvents();
       renderTable();
 
-    // PWA 1-Tap Mobile Install Prompt
+    // PWA Service Worker & 1-Tap Mobile Install Prompt
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
     let deferredInstallPrompt = null;
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+    function updateInstallButtonsVisibility() {
+      ['pwaInstallBtn', 'loginPwaInstallBtn'].forEach(id => {
+        const b = document.getElementById(id);
+        if (!b) return;
+        if (isStandalone) b.classList.add('hidden');
+        else b.classList.remove('hidden');
+      });
+    }
+    updateInstallButtonsVisibility();
+
     window.addEventListener('beforeinstallprompt', e => {
       e.preventDefault();
       deferredInstallPrompt = e;
-      const btn = document.getElementById('pwaInstallBtn');
-      if (btn) btn.classList.remove('hidden');
+      updateInstallButtonsVisibility();
     });
+
     window.addEventListener('appinstalled', () => {
       deferredInstallPrompt = null;
-      const btn = document.getElementById('pwaInstallBtn');
-      if (btn) btn.classList.add('hidden');
+      ['pwaInstallBtn', 'loginPwaInstallBtn'].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) b.classList.add('hidden');
+      });
       showToast('मोबाइल ऐप सफलतापूर्वक इंस्टॉल हो गया!');
     });
-    document.getElementById('pwaInstallBtn').addEventListener('click', async () => {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      document.getElementById('pwaInstallBtn').classList.add('hidden');
+
+    async function triggerPwaInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          showToast('ऐप इंस्टॉल हो रहा है...');
+        }
+        deferredInstallPrompt = null;
+        return;
+      }
+      document.getElementById('pwaHelpModal').classList.remove('hidden');
+    }
+
+    ['pwaInstallBtn', 'loginPwaInstallBtn'].forEach(id => {
+      const b = document.getElementById(id);
+      if (b) b.addEventListener('click', triggerPwaInstall);
+    });
+    ['closePwaModalBtn', 'okPwaModalBtn'].forEach(id => {
+      const b = document.getElementById(id);
+      if (b) b.addEventListener('click', () => {
+        document.getElementById('pwaHelpModal').classList.add('hidden');
+      });
     });
 
       if (window.lucide) window.lucide.createIcons();
     });
-  </script>
-
-  <script>
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
   </script>
 </body>
 </html>
