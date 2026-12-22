@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bhatgaon-dhan-kharidi-v1';
+const CACHE_NAME = 'bhatgaon-dhan-kharidi-v3';
 const LOCAL_ASSETS = [
   './',
   './index.html',
